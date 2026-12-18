@@ -1,0 +1,6 @@
+# Herdr rewrites its type files into every mod on start.
+*.d.ts
+.DS_Store
+*.error
+*.part
+node_modules/

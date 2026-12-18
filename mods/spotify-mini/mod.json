@@ -1,0 +1,9 @@
+{
+  "place": "none",
+  "title": "Music Mini",
+  "overlay": { "kind": "dialog", "width": 460, "height": 468 },
+  "palette": [
+    { "title": "Music Mini", "command": "mod.open", "args": { "name": "spotify-mini" }, "group": "Music", "words": "spotify apple music playback volume like pinned playlists" },
+    { "title": "Music Mini: Switch Apple Music / Spotify", "command": "spotify-mini.switch-source", "group": "Music", "words": "spotify apple music source player switch" }
+  ]
+}
