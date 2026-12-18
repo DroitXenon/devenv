@@ -117,16 +117,16 @@ test("linking and unlinking dashboard readings never overwrites the original val
   assert.deepEqual(rows(), separate);
 });
 
-test("the sidebar scrolls past six readings, remembers automatic heights and respects custom ones", () => {
+test("the sidebar scrolls past ten readings, remembers automatic heights and respects custom ones", () => {
   const block = { id: "usage-side", size: { px: 62 } };
   const store = new Map();
   const host = { layout: () => block, run: (_cmd, { px }) => { block.size.px = px; },
     localStorage: { setItem: (k, v) => store.set(k, v), getItem: k => store.get(k), removeItem: k => store.delete(k) } };
   const { mod } = widget({}, host);
-  for (const [rows, height] of [[3, 84], [4, 104], [5, 124], [6, 144], [9, 144]]) {
+  for (const [rows, height] of [[3, 84], [4, 104], [6, 144], [9, 204], [10, 224], [12, 224]]) {
     mod.fitBlock(rows);
     assert.equal(block.size.px, height);
-    assert.equal(mod.scrollRows(Array(rows)), rows > 6);
+    assert.equal(mod.scrollRows(Array(rows)), rows > 10);
   }
   widget({}, host).mod.fitBlock(2);
   assert.equal(block.size.px, 62);

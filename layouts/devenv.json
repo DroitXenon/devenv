@@ -236,6 +236,12 @@
     }
   },
   "type": "row",
+  "divider": {
+    "width": 1,
+    "color": "border",
+    "hover": "accent",
+    "active": "accent"
+  },
   "children": [
     {
       "id": "sidebar",
@@ -341,6 +347,10 @@
     {
       "id": "work",
       "type": "column",
+      "divider": {
+        "width": 1,
+        "color": "border"
+      },
       "children": [
         {
           "id": "tabs",

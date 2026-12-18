@@ -210,7 +210,7 @@ test('Agy is opt-in and shares forecasting with local quota sources', () => {
   const agy = { ...week, fiveHour: { pct: 100, resets: now + 2 * H } };
   const rows = online => L.widgetRows(null, null, now, null, agy, [], { online });
   assert.deepEqual(rows(false), []);
-  assert.deepEqual(rows(true).map(r => [r.label, r.words]), [['Agy 5h', 'dry until today 13:00']]);
+  assert.deepEqual(rows(true).map(r => [r.label, r.words]), [['Gemini 5h', 'dry until today 13:00']]);
   const calm = L.widgetRows(week, { week }, now, { ...week, start: resets - 30 * DAY }, week, [], { online: true });
   assert.equal(calm.length, 4);
   assert.equal(L.widgetForecast(calm, null).words, 'all will last');
@@ -232,7 +232,8 @@ test('a linked five-hour reading reports the source and age of that window alone
   const codex = { week: { at: now, pct: 10, resets }, short: { at: now - 2 * H, pct: 35, resets: now + 2 * H, windowMs: 5 * H } };
   const prefs = { links: { [quotaId(q)]: 'codex' } };
   const rows = L.widgetRows(null, codex, now, null, null, [q], prefs);
-  assert.deepEqual(rows.map(r => [r.agent, r.pct, r.source, r.at]), [['codex', 100, 'Pi', now - H]]);
+  // The sidebar splits Codex into its five-hour and weekly windows, in that order.
+  assert.deepEqual(rows.map(r => [r.agent, r.sub, r.pct, r.source, r.at]), [['codex', '5h', 100, 'Pi', now - H], ['codex', 'Week', 10, 'Codex', now]]);
 });
 
 test('the widget builds a Codex burst from accepted replies and forgets earlier windows and restarts', () => {
@@ -270,6 +271,16 @@ test("compact limits honor links, privacy, short durations, zeroes and independe
   const links = { [quotaId(file)]: "codex" };
   assert.deepEqual(rows({ links }).map(x => x.pct), [30, 50, 0, 15, 75]);
   assert.deepEqual(rows({ links, hidden: { codex: true } }).map(x => x.label), ["Copilot Chat", "Copilot Completions"]);
-  assert.doesNotMatch(rows({ masked: true }).at(-1).label, /private/);
-  assert.match(rows({}).at(-1).label, /private/);
+  // Unlinked, the file is its own Codex subscription, listed before Copilot.
+  const own = prefs => rows(prefs).find(x => x.agent === quotaId(file));
+  assert.doesNotMatch(own({ masked: true }).label, /private/);
+  assert.match(own({}).label, /private/);
+});
+
+test('a split agent keeps a 0% five-hour row after its window resets with no reading since', () => {
+  const codex = { week: { at: now - 9 * H, pct: 14, resets }, shorts: [{ at: now - 9 * H, pct: 5, resets: now - 7 * H, windowMs: 5 * H }] };
+  const rows = L.widgetRows(null, codex, now);
+  assert.deepEqual(rows.map(r => [r.sub, r.pct, Boolean(r.idle)]), [['5h', 0, true], ['Week', 14, false]]);
+  assert.match(rows[0].words, /^reset .* no use since$/);
+  assert.equal(L.widgetForecast(rows, null), rows[1]);
 });

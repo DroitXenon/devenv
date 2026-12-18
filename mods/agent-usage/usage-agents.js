@@ -19,17 +19,18 @@ export const AGY_QUOTA_NETWORK = "agent-usage.agyQuotaNetwork";
 export const CODEX_QUOTA_NETWORK = "agent-usage.codexQuotaNetwork";
 export const COPILOT_QUOTA_NETWORK = "agent-usage.copilotQuotaNetwork";
 
+// Order is the display order: Claude, Codex, Gemini (Antigravity CLI), Copilot, then usage-only agents.
 export const AGENTS = [
   { id: "claude", name: "Claude", long: "Claude Code", icon: "icons/claude.svg", files: "~/.claude/projects",
     limit: "Weekly and five-hour limits from the Claude Code statusline", window: "week", cost: "usd", otherRules: true },
-  { id: "codex", name: "Codex", long: "Codex", icon: "icons/codex.svg", files: "~/.codex/sessions",
+  { id: "codex", name: "Codex", long: "Codex", icon: "mods/agent-usage/codex.svg", files: "~/.codex/sessions",
     limit: "Rate limits from Codex sessions", window: "week", cost: "estimate", otherRules: true },
+  { id: "agy", name: "Gemini", long: "Antigravity CLI", icon: "icons/antigravity.svg", files: "~/.gemini/antigravity-cli/brain",
+    limit: "Weekly and five-hour limits", window: "week", cost: "none" },
   { id: "copilot", name: "Copilot", long: "GitHub Copilot CLI", icon: "icons/copilot.svg", tint: true, files: "~/.copilot/session-state",
     limit: "Newest monthly quota across machines", window: "month", cost: "requests" },
   { id: "opencode", name: "OpenCode", long: "OpenCode", icon: "icons/opencode.svg", tint: true,
     files: "~/.local/share/opencode", cost: "usd" },
-  { id: "agy", name: "Agy", long: "Antigravity CLI", icon: "icons/antigravity.svg", files: "~/.gemini/antigravity-cli/brain",
-    limit: "Weekly and five-hour limits", window: "week", cost: "none" },
 ];
 
 export const AGENT_IDS = AGENTS.map((a) => a.id);

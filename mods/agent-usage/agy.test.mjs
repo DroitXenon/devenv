@@ -334,6 +334,24 @@ test('Agy selects the highest live bucket for each window and ignores malformed 
   assert.equal(poll('ERROR'), null);
 });
 
+test('Agy builds without `agy usage` answer through the headless /usage command', t => {
+  const home = homeOf(t);
+  const resets = new Date(NOW + H).toISOString();
+  const doc = { status: 'SUCCESS', command: { name: 'usage', data: { groups: [{ name: 'Gemini Models', buckets: [
+    { id: 'gemini-weekly', window: 'weekly', remaining_fraction: 0.75, reset_time: resets },
+    { id: 'gemini-5h', window: '5h', remaining_fraction: 0.5, reset_time: resets }] }] } } };
+  // Like agy 1.5.x: `usage` is an unknown argument; `-p /usage --output-format json` prints the document.
+  const file = path.join(home, 'fake-agy-p.mjs');
+  put(file, `
+const a = process.argv.slice(2);
+if (a[0] !== '-p' || a[1] !== '/usage' || !a.includes('--output-format')) { console.error('unexpected argument'); process.exit(1); }
+process.stdout.write(${JSON.stringify(JSON.stringify(doc))});
+`);
+  const q = run(home, ['--agy-limits', '--agy-quota-network'], { HERDR_USAGE_AGY: JSON.stringify([process.execPath, file]) }).limits.agy;
+  assert.equal(q.week.pct, 25);
+  assert.equal(q.fiveHour.pct, 50);
+});
+
 test('Agy timeout escalates termination and still returns transcript-only results', {
   skip: process.platform === 'win32',
   timeout: 20_000,

@@ -216,7 +216,7 @@ test("online permissions are independent, revocable and gated by the agent on ev
   state[AGY_QUOTA_NETWORK] = true;
   await collect(["--agy-quota-network", "--copilot-quota-network"]);
   state["agent-usage.agy"] = state["agent-usage.copilot"] = false;
-  await collect(["--no-copilot", "--no-agy"]);
+  await collect(["--no-agy", "--no-copilot"]);
   state[HIDDEN_QUOTAS] = { [id]: true };
   assert.deepEqual(Array.from(mod.weekly()), []);
 });
@@ -418,10 +418,12 @@ test("linked Codex keeps the plan and all native limits of other durations", () 
     const { rulers } = mod.reading();
     assert.equal(rulers[0].plan, "Plus");
     assert.deepEqual(Array.from(rulers, r => r.block.pct), [42, 10, 100]);
-    const [widget] = limits.widgetRows(null, { at: codex.at, shorts: [short, codex.secondary]
-      .map(x => ({ ...x, windowMs: x.windowMinutes * 60000 })) }, now, null, null, [q], { links });
-    assert.equal(widget.pct, 100);
-    assert.equal(widget.label, minutes === 60 ? "Codex 1h" : "Codex 1d");
+    const reading = { at: codex.at, shorts: [short, codex.secondary].map(x => ({ ...x, windowMs: x.windowMinutes * 60000 })) };
+    // The sidebar shows Codex's five-hour (and weekly) window only; the compact list keeps the others.
+    const widget = limits.widgetRows(null, reading, now, null, null, [q], { links });
+    assert.deepEqual(widget.map(r => [r.sub, r.pct]), [["5h", 10], ["Week", 42]]);
+    const other = limits.limitRows(null, reading, now, null, null, [q], { links }).find(r => r.label === (minutes === 60 ? "Codex 1h" : "Codex 1d"));
+    assert.equal(other.pct, 100);
   }
 });
 

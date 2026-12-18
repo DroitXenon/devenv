@@ -114,7 +114,8 @@ test("Simple mode shares one local Codex check and shows both CLI windows", asyn
   assert.deepEqual(calls, [["node", "--limits", "--codex-quota-network"]]);
   const rows = dialog.render(cx).filter(row => row.agent === sources.quotaId(cli));
   assert.deepEqual(rows.map(row => row.pct), [21, 29]);
-  assert.equal(side.glance.shown.filter(row => row.agent === sources.quotaId(cli)).length, 1);
+  // The sidebar splits a Codex subscription into its five-hour and weekly rows.
+  assert.deepEqual(side.glance.shown.filter(row => row.agent === sources.quotaId(cli)).map(row => [row.sub, row.pct]), [["5h", 29], ["Week", 21]]);
   dialog.close();
   side.close();
 });

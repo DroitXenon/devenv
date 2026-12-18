@@ -18,7 +18,7 @@
 //   --no-quotas     skip local quota files (for connected machines)
 //   --codex-quota-network    allow Codex CLI to read ChatGPT account limits online
 //   --copilot-quota-network  allow Copilot CLI to refresh its quota online
-//   --agy-quota-network  allow `agy usage --json` to refresh quotas (may contact its backend)
+//   --agy-quota-network  allow `agy usage --json` (or `agy -p /usage`) to refresh quotas (may contact its backend)
 //   --agy-limits    only Agy's limits and limits.json: the sidebar's 5-minute poll
 //
 // Environment:
@@ -868,16 +868,27 @@ const AGY_NEEDLES = [Buffer.from('"PLANNER_RESPONSE"')];
 const AGY_BUCKET = Symbol('agyBucket'); // For local history only, absent from the printed document.
 const AGY_BUCKETS = 16;
 
+// `agy usage --json`, or on builds without that subcommand (1.5.x) the headless slash command
+// `agy -p /usage --output-format json`, which prints the same document without a model call.
+// Both share one AGY_USAGE_MS budget: a hung or timed-out first command gets no second try.
+async function agyUsage(cmd) {
+  const start = Date.now();
+  const doc = await agyRun(cmd, ['usage', '--json'], AGY_USAGE_MS);
+  const left = AGY_USAGE_MS - (Date.now() - start);
+  if (doc || left < 1000) return doc;
+  return agyRun(cmd, ['-p', '/usage', '--output-format', 'json', '--print-timeout', `${Math.floor(left / 1000)}s`], left);
+}
+
 // Bound stdout and discard diagnostics.
-function agyUsage(cmd) {
+function agyRun(cmd, args, timeout) {
   return new Promise(resolve => {
     let child;
-    try { child = spawnQuota(cmd, ['usage', '--json']); } catch { return resolve(null); }
+    try { child = spawnQuota(cmd, args); } catch { return resolve(null); }
     if (!child) return resolve(null);
     const chunks = [];
     let bytes = 0;
     const max = 4 << 20;
-    const stop = watchQuota(child, AGY_USAGE_MS, ok => {
+    const stop = watchQuota(child, timeout, ok => {
       if (!ok) return resolve(null);
       const text = Buffer.concat(chunks).toString('utf8').trim();
       try { return resolve(JSON.parse(text)); } catch {}

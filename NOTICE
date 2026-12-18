@@ -6,7 +6,17 @@ Changes from Herdr Power Tools (2026-12-18):
 - spotify-mini turned into Music Mini: it controls Apple Music (the default) or Spotify,
   switched from the player header or the command palette. Files changed: mods/spotify-mini/
   macos.jxa, main.js, views.js, display.js, mod.json, spotify.test.mjs.
+- layouts/devenv.json: 1px border-colored dividers between the sidebar and the work area
+  (accent while resizing), and between the tab bar, the sheet and the status bar.
 - Mods moved from packages/<name>/mods/<name>/ to mods/<name>/; test import paths changed to match.
+- agent-usage: limits are listed Claude, Codex, Gemini (Antigravity CLI, renamed from Agy),
+  then Copilot. The sidebar widget shows each Claude and Codex subscription as a heading
+  with its 5h and Week rows; a 5h window that reset with no use since shows as a dimmed 0%
+  row. Codex uses its own icon without the white background (mods/agent-usage/codex.svg,
+  derived from Herdr's icons/codex.svg). Gemini limits fall back to `agy -p /usage` on
+  agy builds without `agy usage` (collect.mjs). Files changed: mods/agent-usage/
+  usage-agents.js (also copied to powertools-settings), limits.js, glance.js, collect.mjs,
+  codex.svg, and the tests agy, copilot, glance, limits, simple-mode and subscriptions.
 
 The original NOTICE of Herdr Power Tools follows, with its paths as they were upstream.
 
