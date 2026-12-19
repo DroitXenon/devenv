@@ -11,6 +11,8 @@ Changes from Herdr Power Tools (2026-12-18):
   color of the sidebar and status bar.
 - layouts/devenv.json: 1px border-colored dividers between the sidebar and the work area
   (accent while resizing), and between the tab bar, the sheet and the status bar.
+- spaces-sidebar and side-names: no "needs a login" note under a machine; its + stays, and a
+  New space there shows Herdr's toast with `hc machine login <name>`.
 - Mods moved from packages/<name>/mods/<name>/ to mods/<name>/; test import paths changed to match.
 - agent-usage: limits are listed Claude, Codex, Gemini (Antigravity CLI, renamed from Agy),
   then Copilot. The sidebar widget shows each Claude and Codex subscription as a heading
