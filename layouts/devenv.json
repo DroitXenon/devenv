@@ -236,6 +236,10 @@
     }
   },
   "type": "row",
+  "theme": {
+    "light": "paper",
+    "dark": "devenv"
+  },
   "divider": {
     "width": 1,
     "color": "border",
@@ -416,6 +420,10 @@
                 {
                   "id": "panel",
                   "type": "column",
+                  "background": "chrome",
+                  "colors": {
+                    "background": "chrome"
+                  },
                   "children": [
                     {
                       "id": "panel-body",

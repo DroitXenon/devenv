@@ -17,6 +17,7 @@ See [RECIPE.md](RECIPE.md) for the full description and [NOTICE](NOTICE) for cre
 |---|---|
 | `layouts/devenv.json` | the layout |
 | `mods/<name>/` | the 22 mods it uses (the folder names are the mod names Herdr loads) |
+| `themes/devenv.json` | the layout's dark theme: Herdr's graphite with true-black terminals |
 | `keys.json` | the shortcuts the mods expect |
 | `scripts/sync.sh` | copies between this repo and the Herdr app |
 | `docs/tests/` | the test host used by the mods' `*.test.mjs` |
@@ -30,7 +31,7 @@ scripts/sync.sh install
 herdr-app do layout.switch '{"name":"devenv"}'
 ```
 
-`install` copies the layout and mods into `~/.config/herdr-app` (or `$HERDR_APP_HOME`). It merges `keys.json` without replacing a key you already use, and lists any conflicts. Then it runs `herdr-app check` on every mod.
+`install` copies the layout, its theme and mods into `~/.config/herdr-app` (or `$HERDR_APP_HOME`). It merges `keys.json` without replacing a key you already use, and lists any conflicts. Then it runs `herdr-app check` on every mod.
 
 Needs macOS, Node.js 18+, git, ripgrep (`rg`), and `gh` for GitHub marks. Docker is used for space container controls. Music Mini needs Apple Music or Spotify; macOS asks once for Automation permission.
 

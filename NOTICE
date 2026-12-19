@@ -6,6 +6,9 @@ Changes from Herdr Power Tools (2026-12-18):
 - spotify-mini turned into Music Mini: it controls Apple Music (the default) or Spotify,
   switched from the player header or the command palette. Files changed: mods/spotify-mini/
   macos.jxa, main.js, views.js, display.js, mod.json, spotify.test.mjs.
+- themes/devenv.json: the layout's dark theme (light stays paper). It is Herdr's graphite with
+  true-black terminals (background #000000); the layout gives the right panel the chrome
+  color of the sidebar and status bar.
 - layouts/devenv.json: 1px border-colored dividers between the sidebar and the work area
   (accent while resizing), and between the tab bar, the sheet and the status bar.
 - Mods moved from packages/<name>/mods/<name>/ to mods/<name>/; test import paths changed to match.

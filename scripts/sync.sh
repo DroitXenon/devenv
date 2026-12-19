@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Sync the devenv layout between this repo and the Herdr app.
 #
-#   scripts/sync.sh install   repo -> Herdr: copy the layout and mods, merge keys, check every mod
+#   scripts/sync.sh install   repo -> Herdr: copy the layout, its theme and mods, merge keys, check every mod
 #   scripts/sync.sh pull      Herdr -> repo: copy the layout and mods back after editing them live
 #
 # The repo is the source of truth. The mods synced are the folders under mods/ here,
@@ -21,6 +21,8 @@ mods() { find "$REPO/mods" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; 
 case "${1:-}" in
   install)
     cp "$REPO/layouts/$LAYOUT.json" "$HOME_DIR/layouts/$LAYOUT.json"
+    # The layout's own dark theme (themes/<layout>.json is offered only on this layout).
+    mkdir -p "$HOME_DIR/themes" && cp "$REPO/themes/$LAYOUT.json" "$HOME_DIR/themes/$LAYOUT.json"
     for m in $(mods); do
       mkdir -p "$HOME_DIR/mods/$m"
       rsync -a --delete "${EXCLUDES[@]}" "$REPO/mods/$m/" "$HOME_DIR/mods/$m/"
@@ -58,6 +60,7 @@ EOF
     ;;
   pull)
     cp "$HOME_DIR/layouts/$LAYOUT.json" "$REPO/layouts/$LAYOUT.json"
+    [ -f "$HOME_DIR/themes/$LAYOUT.json" ] && cp "$HOME_DIR/themes/$LAYOUT.json" "$REPO/themes/$LAYOUT.json"
     for m in $(mods); do
       [ -d "$HOME_DIR/mods/$m" ] || { echo "not in Herdr, skipped: $m"; continue; }
       rsync -a --delete "${EXCLUDES[@]}" "$HOME_DIR/mods/$m/" "$REPO/mods/$m/"
