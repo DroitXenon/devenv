@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Sync the devenv layout between this repo and the Herdr app.
 #
-#   scripts/sync.sh install   repo -> Herdr: copy the layout, its theme and mods, merge keys, check every mod
+#   scripts/sync.sh install   repo -> Herdr: copy the layout, its theme and mods, merge keys and programs, check every mod
 #   scripts/sync.sh pull      Herdr -> repo: copy the layout and mods back after editing them live
 #
 # The repo is the source of truth. The mods synced are the folders under mods/ here,
@@ -47,6 +47,23 @@ if added:
 print(f"keys: {added} added")
 if conflicts:
     print("keys left as they are:"); print("\n".join(conflicts))
+EOF
+    # Program overrides (the Codex icon without its white tile): add each field not already set.
+    python3 -I - "$HOME_DIR/programs.json" "$REPO/programs.json" <<'EOF'
+import json, os, sys
+dst, src = sys.argv[1], sys.argv[2]
+mine = json.load(open(dst)) if os.path.exists(dst) else {}
+added = 0
+for name, fields in json.load(open(src)).get("programs", {}).items():
+    entry = mine.setdefault("programs", {}).setdefault(name, {})
+    for k, v in fields.items():
+        if k not in entry:
+            entry[k] = v; added += 1
+if added:
+    tmp = dst + ".tmp"
+    open(tmp, "w").write(json.dumps(mine, indent=2, ensure_ascii=True) + "\n")
+    os.replace(tmp, dst)
+print(f"programs: {added} fields added")
 EOF
     failed=0
     for m in $(mods); do
